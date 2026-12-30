@@ -1,0 +1,12 @@
+- insert:
+    - id: jiangjieshi
+      name: dsh-jiangjieshi
+      config:
+        autoStart: true
+        python: ""
+        voice: true
+        defaultHoldMs: 4800
+        questionTimeoutMs: 120000
+        checkpointDefault: true
+        defaultCodeEditor: vscode
+        language: auto
