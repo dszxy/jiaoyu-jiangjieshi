@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import ctypes
 import ctypes.wintypes as wt
+import os
 import time
 from pathlib import Path
 
@@ -236,6 +237,91 @@ def top_window_at(x: int, y: int, own_hwnds: set[int] | None = None) -> int:
     cb = proto(_callback)
     user32.EnumWindows(cb, 0)
     return root_window(found[0]) if found else 0
+
+
+def _is_dwm_cloaked(hwnd: int) -> bool:
+    """True for DWM-cloaked windows (other virtual desktops, suspended UWP)."""
+    try:
+        dwmapi = ctypes.WinDLL("dwmapi")
+        cloaked = wt.DWORD(0)
+        # DWMWA_CLOAKED = 14
+        hr = dwmapi.DwmGetWindowAttribute(
+            wt.HWND(hwnd), wt.DWORD(14), ctypes.byref(cloaked), ctypes.sizeof(cloaked)
+        )
+        return hr == 0 and cloaked.value != 0
+    except Exception:
+        return False
+
+
+def window_is_fully_presented(hwnd: int, rect: list[int] | tuple[int, int, int, int] | None = None,
+                              ignore_pids: set[int] | None = None) -> bool:
+    """Return True only when the target window and its target rect are fully visible.
+
+    Checks, in this order: the root window still exists, is visible and not
+    minimized; the target rect lies inside the window's current rect and the
+    virtual desktop; and no visible, non-transparent top-level window above the
+    target in Z order overlaps that rect. Windows owned by ``ignore_pids``
+    (the instructor's own overlays/cards) are ignored so they never make their
+    own target look occluded. This function is read-only and side-effect free.
+    """
+    if not hwnd or not is_window(hwnd):
+        return False
+    root = root_window(hwnd)
+    if not root or not is_window_visible(root) or is_iconic(root) or _is_dwm_cloaked(root):
+        return False
+    wrect = get_window_rect(root)
+    if not wrect:
+        return False
+    l, t, r, b = (int(v) for v in (rect if rect is not None else wrect))
+    if r <= l or b <= t:
+        return False
+    wl, wt_, wr, wb = wrect
+    if l < wl or t < wt_ or r > wr or b > wb:
+        return False
+    vx, vy, vw, vh = virtual_screen_rect()
+    if l < vx or t < vy or r > vx + vw or b > vy + vh:
+        return False
+    ignored = {int(p) for p in (ignore_pids or set()) if p is not None}
+    own_pid = int(os.getpid())
+    ignored.add(own_pid)
+    covered = False
+    seen_target = False
+    proto = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
+
+    def _callback(h, _lparam):
+        nonlocal covered, seen_target
+        h = int(h)
+        if h == root:
+            seen_target = True
+            return False
+        if not user32.IsWindowVisible(wt.HWND(h)) or user32.IsIconic(wt.HWND(h)):
+            return True
+        try:
+            ex = int(user32.GetWindowLongPtrW(wt.HWND(h), GWL_EXSTYLE))
+        except Exception:
+            ex = 0
+        if ex & WS_EX_TRANSPARENT:
+            return True
+        if _is_dwm_cloaked(h):
+            return True
+        try:
+            pid = window_pid(h)
+        except Exception:
+            pid = 0
+        if pid in ignored:
+            return True
+        other = get_window_rect(h)
+        if not other:
+            return True
+        ol, ot, orr, ob = other
+        if orr <= l or ol >= r or ob <= t or ot >= b:
+            return True
+        # A visible non-helper window above the target intersects its rect.
+        covered = True
+        return False
+
+    user32.EnumWindows(proto(_callback), 0)
+    return seen_target and not covered
 
 
 def focus_window(hwnd: int, timeout: float = 0.6) -> bool:

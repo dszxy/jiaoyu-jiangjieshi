@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import math
+import os
 import time
 
 from PySide6.QtCore import QPoint, QPointF, QPropertyAnimation, QRectF, Qt, QTimer, Signal
@@ -976,7 +977,16 @@ class CursorHalo(QWidget):
 
 
 class TargetOverlay(QWidget):
-    """Click-through full-desktop outline and label for the current target."""
+    """Click-through full-desktop outline that follows a visible target window.
+
+    The outline disappears while the target window is minimized, off-screen,
+    partially covered, or behind another application window. It follows the
+    target window's live geometry when the learner drags it. Our own floating
+    card/popups are ignored by the occlusion test so they never hide the
+    instructor's own target outline.
+    """
+
+    presentedChanged = Signal(bool)
 
     def __init__(self):
         super().__init__(None, _topmost_tool_flags(True))
@@ -986,6 +996,14 @@ class TargetOverlay(QWidget):
         self._styled = False
         self._target: dict | None = None
         self._alignment = "idle"
+        self._presented = False
+        self._target_hwnd = 0
+        self._base_window_rect: list[int] = [0, 0, 0, 0]
+        self._base_target_rect: list[int] = [0, 0, 0, 0]
+        self._base_point: list[int] = [0, 0]
+        self._timer = QTimer(self)
+        self._timer.setInterval(45)
+        self._timer.timeout.connect(self._tick)
 
     def _apply_style(self) -> None:
         try:
@@ -997,18 +1015,87 @@ class TargetOverlay(QWidget):
         super().showEvent(event)
         QTimer.singleShot(0, self._apply_style)
 
+    def is_target_presented(self) -> bool:
+        return bool(self._presented)
+
+    def _set_presented(self, presented: bool) -> None:
+        presented = bool(presented)
+        if presented == self._presented:
+            return
+        self._presented = presented
+        self.presentedChanged.emit(presented)
+
+    @staticmethod
+    def _following_rect(base_window: list[int], base_target: list[int], current_window: list[int]) -> list[int]:
+        """Translate a target rect by the same delta as its window (pure helper)."""
+        if [int(v) for v in base_target] == [int(v) for v in base_window]:
+            # Whole-window target: follow both movement and resizes exactly.
+            return [int(v) for v in current_window]
+        dx0 = int(base_target[0]) - int(base_window[0])
+        dy0 = int(base_target[1]) - int(base_window[1])
+        dx1 = int(base_target[2]) - int(base_window[0])
+        dy1 = int(base_target[3]) - int(base_window[1])
+        cx, cy = int(current_window[0]), int(current_window[1])
+        return [cx + dx0, cy + dy0, cx + dx1, cy + dy1]
+
     def set_target(self, target: dict | None, alignment: str = "idle") -> None:
         self._alignment = alignment
         if not target:
             self._target = None
+            self._target_hwnd = 0
+            self._timer.stop()
             self.hide()
+            self._set_presented(False)
             return
         self._target = dict(target)
-        if self.isVisible():
-            self.raise_()
+        window = self._target.get("window") if isinstance(self._target.get("window"), dict) else {}
+        self._target_hwnd = int(window.get("hwnd") or 0)
+        base_window = window.get("rect") or winapi.get_window_rect(self._target_hwnd) or self._target.get("rect") or [0, 0, 0, 0]
+        base_target = self._target.get("rect") or base_window
+        point = self._target.get("point") or [0, 0]
+        self._base_window_rect = [int(v) for v in base_window]
+        self._base_target_rect = [int(v) for v in base_target]
+        self._base_point = [int(v) for v in point]
+        self._timer.start()
+        self._tick()
+
+    def _tick(self) -> None:
+        target = self._target
+        if not target or not self._target_hwnd:
+            self._timer.stop()
+            self.hide()
+            self._set_presented(False)
+            return
+        hwnd = self._target_hwnd
+        if not winapi.is_window(hwnd) or not winapi.is_window_visible(hwnd) or winapi.is_iconic(hwnd):
+            self.hide()
+            self._set_presented(False)
+            return
+        current_window = winapi.get_window_rect(hwnd)
+        if not current_window:
+            self.hide()
+            self._set_presented(False)
+            return
+        current_rect = self._following_rect(self._base_window_rect, self._base_target_rect, list(current_window))
+        point = [
+            int(current_window[0]) + (self._base_point[0] - self._base_window_rect[0]),
+            int(current_window[1]) + (self._base_point[1] - self._base_window_rect[1]),
+        ]
+        target["rect"] = current_rect
+        target["point"] = point
+        if isinstance(target.get("window"), dict):
+            target["window"]["rect"] = list(current_window)
+            target["window"]["foreground"] = winapi.get_foreground_window() == hwnd
+        presented = winapi.window_is_fully_presented(hwnd, current_rect, ignore_pids={os.getpid()})
+        if presented:
+            if not self.isVisible():
+                self.show()
+            self._set_presented(True)
+            self.update()
         else:
-            self.show()
-        self.update()
+            if self.isVisible():
+                self.hide()
+            self._set_presented(False)
 
     def paintEvent(self, _event) -> None:
         target = self._target

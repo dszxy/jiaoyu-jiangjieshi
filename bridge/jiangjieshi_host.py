@@ -69,13 +69,25 @@ class UiState(QObject):
         # state without calling ui_call (we are already on the Qt thread).
         self.on_user_close = None
         self._user_closed_ui = False
+        self._halo_active = False
         self.lyrics = LyricsOverlay(on_close=self._end_lesson_from_card_close)
         self.question = QuestionOverlay()
         self.halo = CursorHalo()
         self.target_overlay = TargetOverlay()
+        self.target_overlay.presentedChanged.connect(self._on_target_presentation_changed)
         self.question.option_clicked.connect(self.on_option, Qt.ConnectionType.QueuedConnection)
         self.question.fill_submitted.connect(self.on_fill_submitted, Qt.ConnectionType.QueuedConnection)
         bridge.request.connect(self.handle, Qt.ConnectionType.QueuedConnection)
+
+    def _on_target_presentation_changed(self, presented: bool) -> None:
+        """Keep the cursor halo tied to target visibility (hide when occluded)."""
+        if self._user_closed_ui or not self._halo_active:
+            return
+        if presented:
+            self.halo.show()
+            self.halo.raise_()
+        else:
+            self.halo.hide()
 
     def show_welcome(self) -> None:
         self.lyrics.show_welcome()
@@ -203,14 +215,22 @@ class UiState(QObject):
                 active = bool(req.get("active"))
                 target = req.get("target")
                 alignment = str(req.get("alignment") or "idle")
+                self._halo_active = bool(active)
                 if active:
                     self.halo.set_alignment(alignment)
-                    self.halo.show()
-                    self.halo.raise_()
                     if target:
                         self.target_overlay.set_target(target, alignment)
+                        # The target outline hides by itself when the target
+                        # window is occluded/behind; keep the halo in sync.
+                        if self.target_overlay.is_target_presented():
+                            self.halo.show()
+                            self.halo.raise_()
+                        else:
+                            self.halo.hide()
                     else:
                         self.target_overlay.set_target(None)
+                        self.halo.show()
+                        self.halo.raise_()
                 else:
                     self.halo.hide()
                     self.target_overlay.set_target(None)

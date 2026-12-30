@@ -3,6 +3,16 @@
 All notable changes to **DSH教育插件 · 教育讲解师（讲解师 / Live instructor）** are documented here.
 The plugin package name remains `dsh-jiangjieshi`; the displayed project name is 教育讲解师.
 
+## [0.2.7] — 2026-12-31
+
+### Fixed
+- **Target outline no longer lingers over hidden/occluded targets.** `TargetOverlay` now tracks its target window every 45 ms: it hides while the window is minimized, off-screen, partially covered by another application window, or behind a window; it automatically reappears once the target is fully visible again.
+- **Target outline follows window movement and resizing.** Whole-window outlines track the live window rectangle exactly; control targets move by the same window delta. The cursor halo is tied to target presentation, so both overlays hide and return together.
+- Own instructor card/popup windows are ignored by the occlusion test, so the floating explanation card never causes the target outline to falsely hide.
+
+### Tests
+- Added `bridge/tests/test_overlay_tracking.py` (drag/resize-follow geometry and invalid/off-window guard). Unit suite is now **46/46 passing**.
+
 ## [0.2.6] — 2026-12-30
 
 ### Changed

@@ -12,6 +12,7 @@ Live instructor turns DeepSeek Harness (DSH) into a patient, hands-on teacher. A
 
 - **Pure Chinese or pure English interface** — switch in **DSH → Plugins → Live instructor** using the **Plugin language** dropdown: Auto (follows Windows UI language), 简体中文 or English. The card, popups, default prompts, status titles and controls use one language only; changes apply live and persist.
 - **Real mouse and keyboard, verified** — target window/control resolution, four-way alignment checks (`GetCursorPos` + control rect + foreground window + Z-order window under pointer); mismatches return `ALIGNMENT_MISMATCH` and never click.
+- **Target outline follows the real window**: hides while the target window is occluded, behind another window, minimized, or off-screen; reappears when fully visible; follows dragging and resizing. The cursor halo is tied to the same visibility.
 - **Detailed step card** — every step requires a concise action headline and detailed `detail` explaining exactly how, where to look, expected result and next hint.
 - **Natural check-ins** — rotating question wording; the model can tailor questions/options to the concrete step. Feedback is mandatory before advancing.
 - **Fill-in-the-blank questions with retries** — `fill.answers`; forgiving normalization; `fill.example: {prompt, answer}` validation rejects copying the worked example (**`FILL_SAME_AS_EXAMPLE`**). Worked examples and practice must be different problems.

@@ -1,6 +1,6 @@
 {
   "name": "dsh-jiangjieshi",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "private": true,
   "description": "DSH教育插件 · 教育讲解师（讲解师 / Live instructor）：让 DSH 像老师一样边操作电脑边讲解的 DeepSeek Harness 插件。提供真实鼠标/键盘控制、目标窗口与控件对齐校验、悬浮步骤讲解卡、课堂确认弹窗与实操环境确认，支持纯中文/纯英文界面。",
   "license": "SEE LICENSE IN LICENSE",
