@@ -22,7 +22,7 @@
 
 ## Quick start
 
-1. Open the [latest release](https://github.com/dszxy/jiaoyu-jiangjieshi/releases/latest) and download the installer whose name ends with **`-x64.exe`** from **Assets**: `Jiaoyu-Jiangjieshi-Setup-0.2.7-x64.exe`.
+1. Open the [latest release](https://github.com/dszxy/jiaoyu-jiangjieshi/releases/latest) and download the installer whose name ends with **`-x64.exe`** from **Assets**: `Jiaoyu-Jiangjieshi-Setup-0.2.8-x64.exe`.
 2. Double-click the installer and click **Install**. It extracts the plugin to `%LOCALAPPDATA%\Programs\Jiaoyu-Jiangjieshi\dsh-jiangjieshi`, optionally registers it in your DSH Desktop profile (backing up `package.json` and `cordis.patch.yml` first), and optionally creates a `.venv` plus installs the Python dependencies (Python 3.10+ and network required).
 3. Start or restart **DeepSeek Harness Desktop**, open **Plugins**, and confirm **教育讲解师 / 讲解师 (Live instructor)** is enabled. The floating welcome card should appear at the bottom of the desktop.
 4. **Connect a model**: open DSH **Settings → Models / Account**, sign in with your DeepSeek Harness account or add a provider, then choose the default model. See [Configure a model](#configure-a-model).
@@ -116,6 +116,7 @@ py -3.12 -m venv .venv
 
 ## Features
 
+- **Always-on classroom when the plugin is enabled**: a persistent teaching rule is injected into every session, including brand-new chats — the first question/request must trigger the instructor tools instead of a plain text-only answer. Knowledge lessons start with `teacher_lesson action=start` + `teacher_step`; hands-on/coding lessons start with `teacher_lesson action=ask_env` + `teacher_check`.
 - **Real mouse and keyboard control** with four-way alignment checks (cursor position, UIA target rect, foreground window, Z-order window under pointer).
 - **Detailed step card** with Windows offline speech.
 - **Classroom check-ins**, six rotating prompts, custom option labels, second-level “what exactly is unclear?” choices.

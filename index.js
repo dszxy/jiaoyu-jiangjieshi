@@ -23,6 +23,22 @@ import z from '@deepseek-ai/schemastery'
 const ROOT = fileURLToPath(new URL('.', import.meta.url))
 const BRIDGE_MODULE = 'bridge.jiangjieshi_host'
 
+// Injected into every agent/session while this plugin is loaded. This is what
+// makes the teacher trigger automatically in brand-new chats (tools alone are
+// optional for the model and were easily ignored in a fresh session).
+const ALWAYS_ON_TEACHING_RULES = `【教育讲解师（讲解师 / Live instructor）· 常驻强制教学规则】
+只要本插件处于启用/打开状态（你能看到这段规则），就必须对用户在当前会话提出的每一个问题触发讲解师功能。用户不需要说“教我”“打开讲解师”或“用插件”；新会话的第一条提问也一样。禁止只输出普通 Markdown 答案或直接文字讲解来代替课堂，禁止不调用 teacher_* 工具就回答知识、解题、概念、操作、排错或学习类问题。
+
+执行顺序（每收到一个新的问题/请求时）：
+1. 你的第一个动作必须是调用 teacher_lesson 工具开始课堂，不能先给出一段完整文字答案。
+   - 需要动手操作电脑的实操课（写代码/编程/Python/算法/脚本、网络安全/抓包/逆向、数据库/虚拟机/Linux、单片机/嵌入式、Office/Excel/软件操作等）：先调用 teacher_lesson action=ask_env，传 topic 和必要的 code/needs/installed/missing；必须调用 teacher_check 等待学习者选择；得到允许后才调用 teacher_lesson action=start；没有完成 ask_env→teacher_check 前，start/say/teacher_step/teacher_control 会被拒绝。写代码类默认 VS Code，按工具说明处理环境缺失、VS Code 中文语言包、Python 配置和真实运行演示。
+   - 非代码知识课（高中物理/数学/化学/生物/语文/英语/历史/地理、概念讲解、解题、作业题、阅读等）：不要调用 ask_env；直接调用 teacher_lesson action=start（带 topic、text、detail）打开悬浮讲解卡，然后用 teacher_step（带 text、detail、target；非软件知识课用记事本现场板书/推导，或明确指向当前桌面目标位置）展开讲解，并用 teacher_check 读取每一步的课堂确认。绝不能因为“可以直接在聊天里讲清楚”就跳过讲解卡和课堂互动。
+2. 每个关键知识/步骤都必须用 teacher_step 展示到悬浮讲解卡中，至少传 text 和详细 detail；需要让学习者填答案时传 fill。工具返回 awaitingFeedback=true 后，必须调用 teacher_check 等待学习者回答。
+3. 学习者选择“会了/继续”后才能进入下一步；“再讲一遍”要换一种讲法重来；有疑问就先针对 detail 解释。绝对不要在文字回复里自问自答、替代弹窗确认或替学习者作答。
+4. 举例：新会话第一句“教一下我高中抛体运动。”——必须立刻调用 teacher_lesson action=start（非代码课，topic=高中抛体运动，text/detail 先讲模型），随后用 teacher_step 指到记事本/讲解卡逐步展开并 teacher_check；不能像普通聊天一样只回答一大段物理文字。新会话第一句“教我 Python 入门”——必须立刻 teacher_lesson action=ask_env 并 teacher_check。
+5. 课堂最后一步完成或用户表示不用继续时，必须调用 teacher_lesson action=end 关闭讲解卡、确认/填空弹窗、目标框与指针光圈后再简短收尾。若用户点击讲解卡 × 导致 LESSON_ENDED_BY_USER，本轮立即停止，不再调用任何工具或重新开窗，只简短结束。
+6. 只有 teacher_* 工具确实不可用或调用报错时才可说明插件异常；不能假装已经调用工具、假装弹出了讲解卡，也不能用纯文字长答绕过插件。`
+
 export const Config = z.object({
   autoStart: z.boolean().default(true),
   python: z.string().default(''),
@@ -398,6 +414,7 @@ function makeTools(bridge, config) {
   const lessonTool = {
     name: 'teacher_lesson',
     description:
+      '【常驻最高优先级规则】本插件启用时，用户提出的每一个问题（包括新会话第一句、非代码知识课/解题）都必须先调用本工具触发课堂：非代码知识课直接 action=start，之后用 teacher_step 展开并 teacher_check；写代码/实操课先 action=ask_env→teacher_check→start。禁止只输出纯文字答案而不调用 teacher_* 工具。' +
       '讲解师课堂控制：显示/更新悬浮“步骤讲解卡”、发起自定义选择弹窗（action=ask，例如课程结束时“保留笔记 / 删除笔记 / 稍后决定”，可带 reply 自由提问框）、发起实操环境确认（action=ask_env）、暂停/恢复、查看状态、关闭课堂。action=start 开始讲解；action=say 只更新讲解；action=ask 弹自定义选择；action=ask_env 弹环境确认；action=dismiss/end 关闭确认/整堂课。' +
       '【技术实操开始前的强制流程】凡是写代码/编程/Python 基础/算法/脚本等写代码课，或网安抓包、单片机/嵌入式等专用实操课，必须按顺序执行：1) 先实际检查本机环境（软件、版本、现有配置；写代码类检查 Python/对应运行时和默认编辑器 VS Code 是否已安装，网安/单片机检查 Wireshark/Fiddler/Burp、Keil/STC-ISP/串口驱动等实际工具链）；2) 在 action=start 之前调用 teacher_lesson action=ask_env，传 topic、installed、missing（可选 needs/code）。写代码类也可以省略 installed/missing，让插件自动检测本机 VS Code 与 Python 版本；其他主题可传 needs 让插件按名称检测；3) 调用 teacher_check 等待学习者在环境弹窗选择；4) 再调用 action=start，之后才允许打开目标软件或用 teacher_step/teacher_control 操作。没有完成环境确认时，action=start、action=say、teacher_step 会返回 ENV_CONFIRM_REQUIRED；禁止绕到插件页，禁止先打开 IDLE、终端 REPL、记事本或其他编辑器。' +
       '【非代码课不走此门禁】物理、化学、数学等与代码沾不上边的讲解直接用记事本作为现场板书/推导工具：不要调用 ask_env、不要检查或要求 VS Code（别人电脑可能没装 VS Code），action=start/say/teacher_step 可正常开始；VS Code 与记事本的教学做法一致：先用 teacher_step 指向窗口内真实位置并讲解，再用 teacher_control 输入文字/快捷键，每一步课堂确认。' +
@@ -608,7 +625,7 @@ function makeTools(bridge, config) {
 }
 
 export const name = 'jiangjieshi'
-export const inject = ['tools']
+export const inject = ['tools', 'systemPrompt']
 
 /**
  * @param {import('@deepseek-ai/dsh-tools').Context} ctx
@@ -648,5 +665,17 @@ export function apply(ctx, config = {}) {
     } catch (error) {
       console.error(`[jiangjieshi] failed to register ${tool.name}: ${error?.message || error}`)
     }
+  }
+
+  // Persist across every session (including brand-new chats) while the plugin
+  // is enabled; Cordis removes the section automatically when disabled/unloaded.
+  try {
+    ctx.effect(() => ctx.systemPrompt.section({
+      name: 'jiangjieshi-always-on-teaching',
+      order: 850,
+      text: ALWAYS_ON_TEACHING_RULES,
+    }))
+  } catch (error) {
+    console.error(`[jiangjieshi] failed to register always-on teaching prompt: ${error?.message || error}`)
   }
 }

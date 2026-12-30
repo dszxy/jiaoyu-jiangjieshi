@@ -41,7 +41,7 @@ $env:ELECTRON_RUN_AS_NODE='1'
 安装器源码：`installer\Installer.cs`。静默模式用于自动化测试：
 
 ```powershell
-& .\dist\Jiaoyu-Jiangjieshi-Setup-0.2.7-x64.exe --silent `
+& .\dist\Jiaoyu-Jiangjieshi-Setup-0.2.8-x64.exe --silent `
   --install-dir "$env:TEMP\jj-test\installed" `
   --profile-dir "$env:TEMP\jj-test\profile" `
   --skip-venv
@@ -58,7 +58,7 @@ $env:ELECTRON_RUN_AS_NODE='1'
 2. 跑上面的测试与语法检查；
 3. 重新构建安装器；
 4. 运行 `tools\publish_github.py` 上传源码到 GitHub（`GITHUB_TOKEN` 只放环境变量，不要写进文件）；
-5. 在 GitHub 创建 release（tag 如 `v0.2.7`），上传 `dist\Jiaoyu-Jiangjieshi-Setup-<version>-x64.exe` 与 `SHA256SUMS.txt`；
+5. 在 GitHub 创建 release（tag 如 `v0.2.8`），上传 `dist\Jiaoyu-Jiangjieshi-Setup-<version>-x64.exe` 与 `SHA256SUMS.txt`；
 6. README 的“最新发行页”链接会指向 `/releases/latest`。
 
 ## 目录速览

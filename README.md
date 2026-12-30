@@ -39,6 +39,7 @@
 - **练习题与填空题**：可以弹出选择题、输入框填空题；答错保留重试，例题和练习题相同会被拦截，避免照抄答案。
 - **实操环境门禁**：写代码、网安、单片机等课程必须先检查并确认环境，不会不问一声就安装软件或打开编辑器。
 - **纯中文 / English**：插件详情页可选 Auto / 简体中文 / English，界面、弹窗、语音提示按单语显示，不混排。
+- **打开插件即自动触发课堂**：插件启用期间会向每个会话（包括新建会话的第一条消息）注入常驻教学规则；无论你问知识点、作业题、概念还是操作问题，都必须先触发讲解师课堂，不能退回普通纯文字聊天。非代码知识课直接 `teacher_lesson action=start` + `teacher_step` 展开；写代码/实操课先 `ask_env` 环境确认。
 
 ## 它能做什么
 
@@ -88,7 +89,7 @@ teacher_lesson → end：关闭讲解卡、目标框、指针光圈并收尾
 
 ## 快速开始
 
-1. 打开[最新发行页](https://github.com/dszxy/jiaoyu-jiangjieshi/releases/latest)，在 **Assets** 里下载以 **`-x64.exe`** 结尾的安装包：`Jiaoyu-Jiangjieshi-Setup-0.2.7-x64.exe`。
+1. 打开[最新发行页](https://github.com/dszxy/jiaoyu-jiangjieshi/releases/latest)，在 **Assets** 里下载以 **`-x64.exe`** 结尾的安装包：`Jiaoyu-Jiangjieshi-Setup-0.2.8-x64.exe`。
 2. 双击安装包，按安装向导点击 **“安装”**。安装程序会：
    - 把插件解压到 `%LOCALAPPDATA%\Programs\Jiaoyu-Jiangjieshi\dsh-jiangjieshi`；
    - 如果检测到当前用户的 DSH Desktop 配置（`%USERPROFILE%\.dsh\profiles\desktop`），可选择自动注册插件行并写入默认配置（会先备份配置文件）；

@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.8] — 2026-12-31
+
+### Fixed
+- **New chats now always trigger the instructor while the plugin is enabled.** The Host plugin registers a persistent `systemPrompt` section (`jiangjieshi-always-on-teaching`, via `ctx.systemPrompt.section`) and adds a top-priority rule to `teacher_lesson`'s tool description: every question in every new or existing session must start a classroom first — non-code knowledge lessons call `teacher_lesson action=start` then `teacher_step` + `teacher_check`; coding/hands-on lessons call `ask_env` → `teacher_check` → `start`. Plain text-only answers are explicitly forbidden.
+- **Windows installer now bundles the minimal Node runtime dependencies** (`@deepseek-ai/schemastery`, `@deepseek-ai/cosmokit`, `@standard-schema/spec` under `node_modules/`) so an installed plugin copy can be imported by DSH without a separate `pnpm install`. Prevents `ERR_MODULE_NOT_FOUND: Cannot find package '@deepseek-ai/schemastery'` after installing to the default installer directory.
+- Installer payload now excludes `vendor/` and maps `vendor/deps/*` to `node_modules/*`; source docs updated.
+
+### Documentation
+- Documents updated to v0.2.8 and describe the always-on trigger rule and download asset `Jiaoyu-Jiangjieshi-Setup-0.2.8-x64.exe`.
+
 All notable changes to **DSH教育插件 · 教育讲解师（讲解师 / Live instructor）** are documented here.
 The plugin package name remains `dsh-jiangjieshi`; the displayed project name is 教育讲解师.
 

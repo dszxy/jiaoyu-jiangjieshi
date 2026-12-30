@@ -29,12 +29,20 @@ def main() -> int:
     dist.mkdir(exist_ok=True)
     payload = build / "payload.zip"
     files = collect_files()
+    vendor = ROOT / "vendor" / "deps"
+    dep_files = sorted(p for p in vendor.rglob("*") if p.is_file()) if vendor.is_dir() else []
+    if not dep_files:
+        print("ERROR: vendor/deps missing (needed to bundle @deepseek-ai/schemastery into installer)", file=sys.stderr)
+        return 2
     with zipfile.ZipFile(payload, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for path in files:
-            if path.name == "payload.zip":
+            rel = path.relative_to(ROOT).as_posix()
+            if path.name == "payload.zip" or rel.startswith("vendor/"):
                 continue
-            z.write(path, arcname=path.relative_to(ROOT).as_posix())
-    print(f"payload: {payload} ({payload.stat().st_size} bytes, {len(files)} files)")
+            z.write(path, arcname=rel)
+        for path in dep_files:
+            z.write(path, arcname="node_modules/" + path.relative_to(vendor).as_posix())
+    print(f"payload: {payload} ({payload.stat().st_size} bytes, {len(files)} project files + {len(dep_files)} vendored deps)")
 
     ico = build / "installer.ico"
     try:
