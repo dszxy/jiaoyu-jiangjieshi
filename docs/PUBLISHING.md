@@ -45,7 +45,22 @@ $env:GITHUB_TOKEN = "github_pat_..."           # 只放环境变量，勿写进�
 
 如果已有仓库且非空，脚本会把当前文件作为新提交放到已有 `main` 上（`base_tree` 保留未改动文件，更新/新增同名文件），不会自动删除远端已存在但本地没有的文件。
 
-## 4. MITNC-1.1 许可证检查清单
+## 4. 构建并发布 Windows 安装包（Release）
+
+README 的“快速开始”指向 `/releases/latest`，因此发布源码后还要创建 Release 并上传安装包：
+
+```powershell
+# 1) 构建 dist/Jiaoyu-Jiangjieshi-Setup-<version>-x64.exe
+.\.venv\Scripts\python.exe -X utf8 tools\build_installer.py
+# 2) 发布源码（需要临时 GITHUB_TOKEN）
+.\.venv\Scripts\python.exe -X utf8 tools\publish_github.py
+# 3) 创建 tag v<version> 的 Release，上传 exe 与 SHA256SUMS.txt
+.\.venv\Scripts\python.exe -X utf8 tools\create_release.py
+```
+
+`tools/create_release.py` 会读取 `package.json` 的版本号，自动生成 `SHA256SUMS.txt`，上传 `Jiaoyu-Jiangjieshi-Setup-<version>-x64.exe` 与 `SHA256SUMS.txt`；重复运行会替换同名资产。安装包内嵌插件 payload，不包含 `.venv`、`node_modules`、`runtime/` 或任何个人配置。测试完记得在 GitHub 后台删除临时 token。
+
+## 5. MITNC-1.1 许可证检查清单
 
 上传前确认根目录存在：
 

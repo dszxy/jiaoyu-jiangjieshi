@@ -13,6 +13,11 @@ The plugin package name remains `dsh-jiangjieshi`; the displayed project name is
 ### Tests
 - Added `bridge/tests/test_overlay_tracking.py` (drag/resize-follow geometry and invalid/off-window guard). Unit suite is now **46/46 passing**.
 
+### Documentation & distribution
+- Reworked README into a Days-with-Miku-style landing page: hero cover, download badges, Quick Start, model configuration, plugin configuration, FAQ and license, with a detailed user manual in `docs/USAGE.md`.
+- Added a Windows x64 one-file installer (`installer/Installer.cs`, built by `tools/build_installer.py`), published as GitHub Release asset `Jiaoyu-Jiangjieshi-Setup-0.2.7-x64.exe`. It extracts the plugin, optionally registers it in the DSH Desktop profile with config backups, and optionally creates `.venv` + installs Python dependencies.
+- Preserved the previous full technical reference as `docs/REFERENCE.md` (and `docs/REFERENCE.en.md`); added `docs/DEVELOPMENT.md`.
+
 ## [0.2.6] — 2026-12-30
 
 ### Changed

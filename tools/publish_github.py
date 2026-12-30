@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_REPO = "教育讲解师"
 ASCII_FALLBACK = "jiaoyu-jiangjieshi"
 DESCRIPTION = "DSH教育插件 · 教育讲解师（讲解师 / Live instructor）：让 DSH 像老师一样边操作电脑边讲解的 DeepSeek Harness 插件，采用 MITNC-1.1 许可证。"
-EXCLUDE_DIRS = {".git", ".venv", "node_modules", "runtime", ".ruff_cache", "__pycache__", "dist"}
+EXCLUDE_DIRS = {".git", ".venv", "node_modules", "runtime", ".ruff_cache", "__pycache__", "dist", "build"}
 EXCLUDE_SUFFIXES = {".pyc", ".log", ".zip"}
 EXCLUDE_NAMES = {".DS_Store", "Thumbs.db"}
 
