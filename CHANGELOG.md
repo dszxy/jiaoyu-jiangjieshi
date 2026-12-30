@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.2.10] — 2026-12-31
+
+### Fixed
+- **Generalized example-based teaching across every subject.** The always-on prompt and `teacher_step` description now require a subject-appropriate, complete example before formulas/definitions/rules — not a projectile-only script. Added explicit guidance and mini-examples for math, physics, chemistry, biology, Chinese, English, history, geography and programming/software: full start→process→observation→conclusion examples, intuition/judgment first, plain-language formulas after; no formula dumps, jargon lists, dangling fragments or “hardcoded one subject” behavior. Re-explain requests must switch to a new, more intuitive example.
+- Updated README/docs to v0.2.10 and rebuilt Windows installer.
+
+## [0.2.9] — 2026-12-31
+
+### Fixed
+- **Teaching quality: explain for humans, not for AI.** The always-on prompt and `teacher_step` tool description now require a concrete human picture first, then an intuitive judgment, then formulas with plain-language meaning — no formula dumps, jargon lists, dangling fragments (e.g. ending on “小球”), or vague half-sentences.
+- Added a worked projectile-motion standard in the prompt: describe the ball leaving horizontally and tracing a downward arc (parabola, not dropping then turning), use per-second snapshots/“equal height balls land together” for intuition, then give `vx=v0`, `x=v0t`, `vy=gt`, `y=½gt²` and explain each formula in words.
+- Re-explain requests should switch to a more intuitive analogy and smaller steps instead of repeating the same formulas.
+
 ## [0.2.8] — 2026-12-31
 
 ### Fixed

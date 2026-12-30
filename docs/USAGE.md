@@ -6,7 +6,7 @@
 
 ### Windows 安装版
 
-1. 打开[最新发行页](https://github.com/dszxy/jiaoyu-jiangjieshi/releases/latest)，在 **Assets** 中下载 `Jiaoyu-Jiangjieshi-Setup-0.2.8-x64.exe`。文件名以 **`-x64.exe`** 结尾，适用于 Windows x64。
+1. 打开[最新发行页](https://github.com/dszxy/jiaoyu-jiangjieshi/releases/latest)，在 **Assets** 中下载 `Jiaoyu-Jiangjieshi-Setup-0.2.10-x64.exe`。文件名以 **`-x64.exe`** 结尾，适用于 Windows x64。
 2. 双击安装包。如果 Windows SmartScreen 提示未知发布者，确认文件来自本仓库 Releases 后选择“更多信息 → 仍要运行”。
 3. 在安装向导里确认安装目录，默认是：
    `%LOCALAPPDATA%\Programs\Jiaoyu-Jiangjieshi\dsh-jiangjieshi`
@@ -182,7 +182,7 @@ py -3.12 -m venv .venv
 
 ## 第一次上课
 
-> **自动触发新规矩（v0.2.8）**：只要插件处于启用/打开状态，所有新会话和新问题都会自动带上常驻教学规则；你不需要说“教我”或手动打开插件。提问知识点、作业题、概念或操作问题时，讲解师会直接弹出讲解卡/课堂确认（非代码知识课）或先弹出环境确认（写代码/实操课），不能只回复一大段纯文字。插件停用后该规则自动移除。
+> **自动触发新规矩（v0.2.10）**：只要插件处于启用/打开状态，所有新会话和新问题都会自动带上常驻教学规则；你不需要说“教我”或手动打开插件。提问知识点、作业题、概念或操作问题时，讲解师会直接弹出讲解卡/课堂确认（非代码知识课）或先弹出环境确认（写代码/实操课），不能只回复一大段纯文字。插件停用后该规则自动移除。
 
 1. 在 DSH 新建或打开一个对话，先确认模型可以回复。
 2. 直接告诉讲解师你想学什么，例如：
@@ -259,7 +259,7 @@ py -3.12 -m venv .venv
 - 校验：下载后可用 PowerShell 计算 SHA256 并与发行说明中的 `SHA256SUMS.txt` 比对：
 
 ```powershell
-Get-FileHash .\Jiaoyu-Jiangjieshi-Setup-0.2.8-x64.exe -Algorithm SHA256
+Get-FileHash .\Jiaoyu-Jiangjieshi-Setup-0.2.10-x64.exe -Algorithm SHA256
 ```
 
 - 构建安装器和发布新版本的命令见 [DEVELOPMENT.md](DEVELOPMENT.md) 与 [PUBLISHING.md](PUBLISHING.md)。

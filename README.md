@@ -89,7 +89,7 @@ teacher_lesson → end：关闭讲解卡、目标框、指针光圈并收尾
 
 ## 快速开始
 
-1. 打开[最新发行页](https://github.com/dszxy/jiaoyu-jiangjieshi/releases/latest)，在 **Assets** 里下载以 **`-x64.exe`** 结尾的安装包：`Jiaoyu-Jiangjieshi-Setup-0.2.8-x64.exe`。
+1. 打开[最新发行页](https://github.com/dszxy/jiaoyu-jiangjieshi/releases/latest)，在 **Assets** 里下载以 **`-x64.exe`** 结尾的安装包：`Jiaoyu-Jiangjieshi-Setup-0.2.10-x64.exe`。
 2. 双击安装包，按安装向导点击 **“安装”**。安装程序会：
    - 把插件解压到 `%LOCALAPPDATA%\Programs\Jiaoyu-Jiangjieshi\dsh-jiangjieshi`；
    - 如果检测到当前用户的 DSH Desktop 配置（`%USERPROFILE%\.dsh\profiles\desktop`），可选择自动注册插件行并写入默认配置（会先备份配置文件）；
